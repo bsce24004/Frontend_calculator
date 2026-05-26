@@ -1,6 +1,6 @@
 # ANSWERS.md
 
----
+
 
 ## 1. How to Run
 
@@ -16,7 +16,7 @@ Then visit `http://localhost:3000`.
 
 Alternatively, use VS Code's Live Server extension (right-click `index.html` → Open with Live Server).
 
-No deployed URL for this submission.
+No deployed URL for this submission. Project built by Ahmed.
 
 ---
 
@@ -31,6 +31,8 @@ The inputs (bill, tip, people) are on the left and the results panel is on the r
 **Visual Decision 2 — Ceiling rounding highlighted in the per-person card**
 
 The per-person card is visually distinct (gold accent color, larger font) from the other two result cards (tip amount, grand total). I made this the hero number because it's the *only* number people actually care about when splitting — the rest are context. The small "Amounts rounded up to nearest paisa" note sits directly below this card, so the rounding policy is explained next to the number it affects, not buried in a tooltip or docs.
+I chose Rs as the currency because I am based in Pakistan.
+I chose a dark theme because it is easier on the eyes during long use.
 
 ---
 
@@ -54,20 +56,24 @@ I didn't add a `:focus-visible` ring on the preset buttons beyond the browser de
 
 ## 4. AI Usage
 
-I used Claude (Anthropic) to generate the initial structure and styling of this app.
+I used Claude AI to help me build the initial structure of this app.
 
-**What I asked:** Build a tip calculator with the requirements from the assessment — live updates, preset tip buttons, inline validation, reset button, responsive layout, dark theme.
+The AI first used Math.round() for the per-person calculation. 
+I changed it to Math.ceil() because if 3 people split Rs 100, 
+rounding gives Rs 33.33 x 3 = Rs 99.99, which means the bill 
+is underpaid by 1 paisa. Ceiling rounding fixes this — each 
+person pays a tiny bit more so the total is always covered.
 
-**What it gave me:** A complete working single-file HTML/CSS/JS app with the two-column layout, input validation logic, and the gold accent color scheme.
-
-**What I changed and why:**
-
-The AI initially used `Math.round()` for the per-person calculation. I changed it to a ceiling function (`Math.ceil(n * 100) / 100`) because with rounding, you can end up with a situation where the sum of per-person amounts is slightly *less* than the total bill (e.g., Rs 100 split 3 ways rounded = Rs 33.33 × 3 = Rs 99.99). Ceiling rounding means each person pays at most 1 paisa more than their exact share — the group never underpays the bill. I also added a note in the UI next to the per-person card explaining this policy, which the AI hadn't included.
-
-I also changed the error on the bill field — the AI showed the error immediately when the field was empty (on page load). I updated the logic to only show the error if the field has been interacted with and left invalid (checking `billEl.value !== ''`), so the user isn't greeted with red errors before they've typed anything.
+I also changed the error messages — the AI was showing errors 
+on page load even before the user typed anything. I fixed it 
+so errors only show after the user has interacted with a field.
 
 ---
 
 ## 5. Honest Gap
 
-The number-of-people input accepts decimal values like `2.5` — the validation catches it and shows an error, but the error message just says "At least 1 person required" which isn't accurate for that case. It should say something like "Must be a whole number" when a non-integer is entered. With another day I'd add a separate validation check for `Number.isInteger()` and display a context-specific error message depending on what went wrong (zero/negative vs. non-integer vs. empty).
+The error message for the people field just says "At least 1 
+person required" even when someone types 2.5 (a decimal). 
+It should say "Please enter a whole number" in that case. 
+With more time I would add separate validation for decimals 
+and show a more specific message.

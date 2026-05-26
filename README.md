@@ -31,9 +31,8 @@ Install the "Live Server" extension → right-click `index.html` → Open with L
 
 ## Project Structure
 
-```
 tip-calculator/
 ├── index.html     # entire app (HTML + CSS + JS, single file)
 ├── README.md
 └── ANSWERS.md
-```
+
