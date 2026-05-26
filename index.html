@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tipwise — Bill Splitter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #242424;
+      --border: #2e2e2e;
+      --text: #f0ede8;
+      --muted: #888;
+      --accent: #d4a84b;
+      --accent-dim: #2a2010;
+      --accent-text: #f5c96a;
+      --error: #e05a5a;
+      --error-bg: #2a1010;
+      --success: #5bbf8a;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--accent-text);
+    }
+
+    header p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .inputs-col { display: flex; flex-direction: column; gap: 1.25rem; }
+    .output-col { display: flex; flex-direction: column; gap: 1rem; }
+
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      padding: 0.7rem 0.9rem 0.7rem 2.2rem;
+      outline: none;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input.no-prefix { padding-left: 0.9rem; }
+
+    input:focus { border-color: var(--accent); }
+    input.has-error { border-color: var(--error); }
+
+    .error-msg {
+      font-size: 0.75rem;
+      color: var(--error);
+      min-height: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .error-msg.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+
+    .preset-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.55rem 0;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+    .preset-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0.25rem 0;
+    }
+
+    .result-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .result-card .r-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .result-card .r-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: color 0.2s;
+    }
+
+    .result-card.highlight {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+
+    .result-card.highlight .r-label { color: var(--accent); }
+    .result-card.highlight .r-value {
+      font-size: 1.5rem;
+      color: var(--accent-text);
+    }
+
+    .result-card .r-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.65rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: auto;
+    }
+
+    .reset-btn:hover { border-color: var(--error); color: var(--error); }
+
+    .rounding-note {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: center;
+      opacity: 0.6;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .layout { grid-template-columns: 1fr; }
+      .output-col { order: -1; }
+      .result-card.highlight .r-value { font-size: 1.3rem; }
+      .presets { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .fade-val {
+      animation: fadeVal 0.2s ease;
+    }
+
+    @keyframes fadeVal {
+      from { opacity: 0.4; transform: translateY(3px); }
+      to   { opacity: 1;   transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Tipwise</h1>
+    <p>Split bills. Zero awkwardness.</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- LEFT: Inputs -->
+    <div class="inputs-col card">
+
+      <!-- Bill Amount -->
+      <div class="field">
+        <label for="bill">Bill Amount</label>
+        <div class="input-wrap">
+          <span class="input-prefix">Rs</span>
+          <input type="number" id="bill" placeholder="0.00" min="0" step="0.01" inputmode="decimal" />
+        </div>
+        <span class="error-msg" id="bill-err" role="alert">⚠ Enter a positive amount</span>
+      </div>
+
+      <!-- Tip Percentage -->
+      <div class="field">
+        <label>Tip Percentage</label>
+        <div class="presets">
+          <button class="preset-btn" data-tip="5">5%</button>
+          <button class="preset-btn" data-tip="10">10%</button>
+          <button class="preset-btn" data-tip="15">15%</button>
+          <button class="preset-btn" data-tip="20">20%</button>
+        </div>
+        <div class="input-wrap" style="margin-top: 0.5rem;">
+          <span class="input-prefix">%</span>
+          <input type="number" id="tip" class="no-prefix" placeholder="Custom" min="0" max="100" step="0.5" inputmode="decimal" style="padding-left: 2.2rem;" />
+        </div>
+        <span class="error-msg" id="tip-err" role="alert">⚠ Tip must be between 0% and 100%</span>
+      </div>
+
+      <!-- People -->
+      <div class="field">
+        <label for="people">Number of People</label>
+        <div class="input-wrap">
+          <span class="input-prefix" style="font-size:1.1rem;">👥</span>
+          <input type="number" id="people" placeholder="1" min="1" max="999" step="1" inputmode="numeric" />
+        </div>
+        <span class="error-msg" id="people-err" role="alert">⚠ At least 1 person required</span>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="output-col card">
+
+      <div class="result-card">
+        <div>
+          <div class="r-label">Tip Amount</div>
+        </div>
+        <div class="r-value" id="out-tip">Rs 0.00</div>
+      </div>
+
+      <div class="result-card">
+        <div>
+          <div class="r-label">Total Bill</div>
+          <div class="r-sub">Bill + Tip</div>
+        </div>
+        <div class="r-value" id="out-total">Rs 0.00</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="result-card highlight">
+        <div>
+          <div class="r-label">Per Person</div>
+          <div class="r-sub" id="out-sub">0 people</div>
+        </div>
+        <div class="r-value" id="out-per">Rs 0.00</div>
+      </div>
+
+      <p class="rounding-note">Amounts rounded up to nearest paisa — group never underpays.</p>
+
+      <button class="reset-btn" id="reset-btn">↺ Reset</button>
+    </div>
+
+  </div>
+
+  <script>
+    const billEl    = document.getElementById('bill');
+    const tipEl     = document.getElementById('tip');
+    const peopleEl  = document.getElementById('people');
+    const presets   = document.querySelectorAll('.preset-btn');
+
+    const outTip    = document.getElementById('out-tip');
+    const outTotal  = document.getElementById('out-total');
+    const outPer    = document.getElementById('out-per');
+    const outSub    = document.getElementById('out-sub');
+
+    const billErr   = document.getElementById('bill-err');
+    const tipErr    = document.getElementById('tip-err');
+    const peopleErr = document.getElementById('people-err');
+
+    function fmt(n) {
+      return 'Rs ' + n.toFixed(2);
+    }
+
+    function ceilPaisa(n) {
+      return Math.ceil(n * 100) / 100;
+    }
+
+    function setErr(el, inputEl, show) {
+      if (show) {
+        el.classList.add('visible');
+        inputEl.classList.add('has-error');
+      } else {
+        el.classList.remove('visible');
+        inputEl.classList.remove('has-error');
+      }
+    }
+
+    function animateVal(el, val) {
+      el.textContent = val;
+      el.classList.remove('fade-val');
+      void el.offsetWidth;
+      el.classList.add('fade-val');
+    }
+
+    function calculate() {
+      const bill   = parseFloat(billEl.value);
+      const tipPct = parseFloat(tipEl.value);
+      const people = parseInt(peopleEl.value, 10);
+
+      let valid = true;
+
+      const billBad   = isNaN(bill) || bill <= 0;
+      const tipBad    = tipEl.value !== '' && (isNaN(tipPct) || tipPct < 0 || tipPct > 100);
+      const peopleBad = peopleEl.value !== '' && (isNaN(people) || people < 1 || !Number.isInteger(parseFloat(peopleEl.value)));
+
+      setErr(billErr,   billEl,   billBad   && billEl.value   !== '');
+      setErr(tipErr,    tipEl,    tipBad);
+      setErr(peopleErr, peopleEl, peopleBad);
+
+      if (billBad || tipBad || peopleBad) valid = false;
+
+      if (!valid || billEl.value === '') {
+        animateVal(outTip,   fmt(0));
+        animateVal(outTotal, fmt(0));
+        animateVal(outPer,   fmt(0));
+        outSub.textContent = '—';
+        return;
+      }
+
+      const safeTip    = isNaN(tipPct) ? 0 : tipPct;
+      const safePeople = isNaN(people) || people < 1 ? 1 : people;
+
+      const tipAmt   = bill * (safeTip / 100);
+      const total    = bill + tipAmt;
+      const perPerson = ceilPaisa(total / safePeople);
+
+      animateVal(outTip,   fmt(ceilPaisa(tipAmt)));
+      animateVal(outTotal, fmt(ceilPaisa(total)));
+      animateVal(outPer,   fmt(perPerson));
+      outSub.textContent = safePeople === 1 ? '1 person' : safePeople + ' people';
+    }
+
+    presets.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presets.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tipEl.value = btn.dataset.tip;
+        calculate();
+      });
+    });
+
+    tipEl.addEventListener('input', () => {
+      presets.forEach(b => b.classList.remove('active'));
+      const v = parseFloat(tipEl.value);
+      presets.forEach(b => {
+        if (parseFloat(b.dataset.tip) === v) b.classList.add('active');
+      });
+      calculate();
+    });
+
+    billEl.addEventListener('input', calculate);
+    peopleEl.addEventListener('input', calculate);
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      billEl.value   = '';
+      tipEl.value    = '';
+      peopleEl.value = '';
+      presets.forEach(b => b.classList.remove('active'));
+      [billErr, tipErr, peopleErr].forEach(e => e.classList.remove('visible'));
+      [billEl, tipEl, peopleEl].forEach(i => i.classList.remove('has-error'));
+      animateVal(outTip,   fmt(0));
+      animateVal(outTotal, fmt(0));
+      animateVal(outPer,   fmt(0));
+      outSub.textContent = '—';
+      billEl.focus();
+    });
+  </script>
+
+</body>
+</html>
