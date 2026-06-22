@@ -1,7 +1,7 @@
 # Tipwise — Tip Calculator & Bill Splitter
 
 A clean, live-updating tip calculator and bill splitter built with vanilla HTML, CSS, and JavaScript.
-
+very simple
 ## How to Run
 
 No build step, no dependencies.
